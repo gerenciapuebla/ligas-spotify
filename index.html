@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spotify QR Codes</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Bebas+Neue&display=swap');
+
+  :root {
+    --green: #1DB954;
+    --black: #121212;
+    --dark: #181818;
+    --card: #282828;
+    --text: #FFFFFF;
+    --muted: #B3B3B3;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 8vw, 5rem);
+    letter-spacing: 0.08em;
+    color: var(--green);
+    line-height: 1;
+  }
+
+  header p {
+    color: var(--muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    margin-top: 8px;
+    text-transform: uppercase;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 24px;
+    width: 100%;
+    max-width: 1000px;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    border: 1px solid rgba(255,255,255,0.06);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--green);
+    opacity: 0.7;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(29, 185, 84, 0.15);
+  }
+
+  .num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.2em;
+    color: var(--green);
+    align-self: flex-start;
+  }
+
+  .qr-wrap {
+    background: #fff;
+    border-radius: 12px;
+    padding: 14px;
+    width: 180px;
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .qr-wrap img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 4px;
+  }
+
+  .link-label {
+    font-size: 0.65rem;
+    color: var(--muted);
+    word-break: break-all;
+    text-align: center;
+    line-height: 1.6;
+    letter-spacing: 0.03em;
+  }
+
+  .open-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--green);
+    color: #000;
+    text-decoration: none;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 10px 20px;
+    border-radius: 500px;
+    transition: background 0.15s ease, transform 0.15s ease;
+    text-transform: uppercase;
+  }
+
+  .open-btn:hover {
+    background: #1ed760;
+    transform: scale(1.04);
+  }
+
+  .open-btn svg {
+    width: 14px; height: 14px; fill: #000;
+  }
+
+  footer {
+    margin-top: 48px;
+    color: var(--muted);
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.5;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Spotify Playlists</h1>
+  <p>Escanea para abrir · 4 playlists</p>
+</header>
+
+<div class="grid" id="grid"></div>
+
+<footer>Generado con Claude · Safari Indoor</footer>
+
+<script>
+const playlists = [
+  "https://open.spotify.com/playlist/3PGIw67j3o5xogkJt4LcEm",
+  "https://open.spotify.com/playlist/5ZzuaiBSI2Q9plosxuGWRh",
+  "https://open.spotify.com/playlist/7iYic2CjosAiSrKCcd720P",
+  "https://open.spotify.com/playlist/2dCOq6sTiUD422YQq5NVZ6"
+];
+
+const grid = document.getElementById('grid');
+
+playlists.forEach((url, i) => {
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&color=000000&bgcolor=ffffff&data=${encodeURIComponent(url)}&margin=0`;
+
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <span class="num">Playlist ${String(i + 1).padStart(2, '0')}</span>
+    <div class="qr-wrap">
+      <img src="${qrUrl}" alt="QR Playlist ${i+1}" loading="lazy">
+    </div>
+    <span class="link-label">${url.replace('https://open.spotify.com/playlist/', '').substring(0, 22)}…</span>
+    <a class="open-btn" href="${url}" target="_blank">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+      Abrir
+    </a>
+  `;
+  grid.appendChild(card);
+});
+</script>
+
+</body>
+</html>
